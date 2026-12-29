@@ -1,0 +1,25 @@
+{
+  "name": "CANManager",
+  "version": "0.1.0",
+  "description": "Share one CAN bus of an ESP32 between several devices, and restart the bus after a fault (with ESP32-TWAI-CAN 1.1.0 or newer).",
+  "keywords": "can, twai, bus, esp32, devices",
+  "homepage": "https://github.com/siteswapjuggler/CANManager",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/siteswapjuggler/CANManager.git"
+  },
+  "authors": [
+    {
+      "name": "Sylvain Garnavault",
+      "url": "https://github.com/siteswapjuggler",
+      "maintainer": true
+    }
+  ],
+  "license": "GPL-3.0-only",
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "headers": "CANManager.h",
+  "dependencies": {
+    "handmade0octopus/ESP32-TWAI-CAN": ">=1.0.1"
+  }
+}

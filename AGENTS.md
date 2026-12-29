@@ -12,6 +12,7 @@ CANManager is the only reader of a CAN bus. It takes the frames from the driver 
 - `src/CANManager.cpp`: all the code.
 - `examples/`: `simple_device`, `several_identifiers`, `manual_restart`, and `bus_fault_test` to run on two real boards.
 - `keywords.txt`: syntax coloring, separated by tabs.
+- `library.properties` (Arduino) and `library.json` (PlatformIO): keep the same version number in both.
 
 ## Interface
 
