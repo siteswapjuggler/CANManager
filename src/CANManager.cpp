@@ -114,12 +114,15 @@ uint32_t CanManager::readFrames(uint32_t timeout) {
 
 // After a bus fault, the controller stays off the bus until it is told to come back
 void CanManager::restartBus() {
+// Only ESP32-TWAI-CAN 1.1.0 or newer can do it: IRAM_ATTR_TWAI did not exist before
+#ifdef IRAM_ATTR_TWAI
     uint32_t state = _can->canState();
     if (state == TWAI_STATE_BUS_OFF) {
         _can->recover();
     } else if (state == TWAI_STATE_STOPPED) {
         _can->restart();    // the older Espressif driver stops once recovered
     }
+#endif
 }
 
 void CanManager::dispatchFrame(const CanFrame& frame) {

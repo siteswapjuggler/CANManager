@@ -1,5 +1,6 @@
 // CANManager example: restart the CAN bus yourself after a fault
 // The manager does it alone by default, so most sketches do not need this
+// Needs ESP32-TWAI-CAN 1.1.0 or newer
 
 // Must come before any #include
 #define CANMANAGER_AUTO_RESTART false

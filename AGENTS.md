@@ -4,7 +4,7 @@ For developers and AI tools that use or change this library. Installation, first
 
 ## Role
 
-CANManager is the only reader of a CAN bus. It takes the frames from the driver ([ESP32-TWAI-CAN](https://github.com/handmade0octopus/ESP32-TWAI-CAN) 1.1.0 or newer) and gives each one to the devices that accept it. It knows nothing about what the frames mean, and it does not send any: devices call `ESP32Can.writeFrame()`.
+CANManager is the only reader of a CAN bus. It takes the frames from the driver ([ESP32-TWAI-CAN](https://github.com/handmade0octopus/ESP32-TWAI-CAN) 1.0.1, or 1.1.0 and newer to restart the bus) and gives each one to the devices that accept it. It knows nothing about what the frames mean, and it does not send any: devices call `ESP32Can.writeFrame()`.
 
 ## Files
 
@@ -58,6 +58,8 @@ For each frame, the manager first calls `acceptFrame()` on every device, then `p
 
 ## Bus restart
 
+This needs ESP32-TWAI-CAN 1.1.0 or newer: version 1.0.1 has no `canState()`, `recover()` or `restart()`. The driver gives no version number, so `restartBus()` looks for `IRAM_ATTR_TWAI`, a macro that appeared in 1.1.0. Without it, `restartBus()` does nothing.
+
 Unless `autoRestart` is `false`, each `readFrames()` call looks at `canState()` once, before reading. On `TWAI_STATE_BUS_OFF` it calls `recover()`, on `TWAI_STATE_STOPPED` it calls `restart()`, otherwise nothing.
 
 There are two paths, because ESP32-TWAI-CAN chooses the Espressif driver for the chip when it is compiled:
@@ -104,7 +106,8 @@ while (!ready && getManager() && (spent = millis() - start) < timeout) {
 
 ## Before a release
 
-`library.properties` asks for ESP32-TWAI-CAN. Until its version 1.1.0 is in the Library Manager, the IDE installs 1.0.1, and CANManager does not compile.
+- Compile with ESP32-TWAI-CAN 1.0.1 and with its newest version. The Library Manager installs 1.0.1 for now.
+- Check that the newest version still defines `IRAM_ATTR_TWAI`. If not, CANManager compiles but no longer restarts the bus.
 
 ## Checking a change
 

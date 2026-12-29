@@ -1,4 +1,5 @@
 // CANManager test: check on real boards that the bus comes back after a fault
+// Needs ESP32-TWAI-CAN 1.1.0 or newer
 //
 // You need two boards, each with a CAN transceiver
 // Join CAN_H to CAN_H, CAN_L to CAN_L and GND to GND, with a 120 ohm resistor at each end

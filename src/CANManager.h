@@ -7,7 +7,7 @@
 #include <Arduino.h>
 #include <ESP32-TWAI-CAN.hpp>
 
-// After a bus fault, the manager restarts the bus by itself
+// After a bus fault, the manager restarts the bus by itself (needs ESP32-TWAI-CAN 1.1.0 or newer)
 // To do it yourself, write this at the top of the sketch, before any #include:
 //   #define CANMANAGER_AUTO_RESTART false
 #ifndef CANMANAGER_AUTO_RESTART

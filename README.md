@@ -10,6 +10,7 @@ Only one part of a sketch can read a CAN bus: once a frame is read, it is gone. 
 - Code checked, but not built, with version 2.0.17 of this package.
 - Tested on a computer, with a simulated bus.
 - Tested on two real boards, an ESP32-S3 that sends and an ESP32-C3 that receives. The frames arrive, and come back by themselves after CAN_H and CAN_L were shorted.
+- These tests used ESP32-TWAI-CAN 1.1.0. **With version 1.0.1, CANManager was compiled but not tested on a real board.**
 - **Not tested on a real ESP32-C5 or ESP32-C6 yet.** They use another Espressif driver.
 
 ## What you need
@@ -17,9 +18,21 @@ Only one part of a sketch can read a CAN bus: once a frame is read, it is gone. 
 - An ESP32 with a CAN controller. Espressif calls it TWAI.
 - A CAN transceiver, wired between the ESP32 and the bus.
 - The ESP32 boards package, version 2.0 or newer.
-- The [ESP32-TWAI-CAN](https://github.com/handmade0octopus/ESP32-TWAI-CAN) library, **version 1.1.0 or newer**.
+- The [ESP32-TWAI-CAN](https://github.com/handmade0octopus/ESP32-TWAI-CAN) library. CANManager works with version 1.0.1, but **version 1.1.0 is needed to restart the bus after a fault**.
 
-In December 2026, the Library Manager of the Arduino IDE only offers version 1.0.1 of ESP32-TWAI-CAN. CANManager does not compile with it. To get version 1.1.0:
+### Which version of ESP32-TWAI-CAN?
+
+| | 1.0.1 | 1.1.0 or newer |
+|---|---|---|
+| Where to find it | Library Manager of the Arduino IDE | [GitHub](https://github.com/handmade0octopus/ESP32-TWAI-CAN) |
+| Give the frames to the devices | yes | yes |
+| Restart the bus after a fault | **no, you must reset the ESP32** | yes |
+| ESP32-C5 and ESP32-S31 | no | yes |
+| `manual_restart` and `bus_fault_test` examples | no | yes |
+
+CANManager finds out which version is installed. There is nothing to set.
+
+In December 2026, the Library Manager does not offer version 1.1.0 yet. To install it:
 
 1. Remove ESP32-TWAI-CAN 1.0.1 if it is installed.
 2. On the [GitHub page](https://github.com/handmade0octopus/ESP32-TWAI-CAN), choose **Code > Download ZIP**.
@@ -118,6 +131,8 @@ Several devices can accept the same frame: each of them gets it.
 
 ## Bus fault
 
+**This part needs ESP32-TWAI-CAN 1.1.0 or newer.** With version 1.0.1, CANManager cannot restart the bus: after a bus fault, reset the ESP32. See [Which version of ESP32-TWAI-CAN?](#which-version-of-esp32-twai-can)
+
 When sending fails too many times, for example because the cable is shorted, the CAN controller cuts itself off from the bus. This state is called "bus-off". The controller stays there, **even once the cable is repaired**, until the sketch restarts it.
 
 ### By default: nothing to do
@@ -198,8 +213,8 @@ The `#define` only applies to the managers **created in the file where you write
 
 - [simple_device](examples/simple_device/simple_device.ino): read two sensors.
 - [several_identifiers](examples/several_identifiers/several_identifiers.ino): a device with two identifiers, and one with an extended identifier.
-- [manual_restart](examples/manual_restart/manual_restart.ino): restart the bus yourself after a fault.
-- [bus_fault_test](examples/bus_fault_test/bus_fault_test.ino): check on two boards that the bus comes back after a fault. The steps are at the top of the sketch.
+- [manual_restart](examples/manual_restart/manual_restart.ino): restart the bus yourself after a fault. Needs ESP32-TWAI-CAN 1.1.0.
+- [bus_fault_test](examples/bus_fault_test/bus_fault_test.ino): check on two boards that the bus comes back after a fault. The steps are at the top of the sketch. Needs ESP32-TWAI-CAN 1.1.0.
 
 To write a library on top of CANManager, or to change CANManager itself, read [AGENTS.md](AGENTS.md).
 
