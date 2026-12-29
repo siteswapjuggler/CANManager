@@ -58,12 +58,12 @@ For each frame, the manager first calls `acceptFrame()` on every device, then `p
 
 ## Bus restart
 
-Each `readFrames()` call looks at `canState()` once, before reading. On `TWAI_STATE_BUS_OFF` it calls `recover()`, on `TWAI_STATE_STOPPED` it calls `restart()`, otherwise nothing.
+Unless `autoRestart` is `false`, each `readFrames()` call looks at `canState()` once, before reading. On `TWAI_STATE_BUS_OFF` it calls `recover()`, on `TWAI_STATE_STOPPED` it calls `restart()`, otherwise nothing.
 
 There are two paths, because ESP32-TWAI-CAN chooses the Espressif driver for the chip when it is compiled:
 
 - **Older driver**, for chips with one CAN controller (ESP32, S2, S3, C3, H2): once recovered, it stops and needs `restart()`. This takes two calls at least.
-- **New driver**, for chips with several (C5, C6, P4, S31): once recovered, it runs again by itself.
+- **New driver**, for chips with several (C5, C6, P4, S31), with ESP-IDF 5.5 or newer: once recovered, it runs again by itself.
 
 Good to know:
 
