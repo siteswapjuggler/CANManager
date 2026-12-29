@@ -7,6 +7,13 @@
 #include <Arduino.h>
 #include <ESP32-TWAI-CAN.hpp>
 
+// After a bus fault, the manager restarts the bus by itself
+// To do it yourself, write this at the top of the sketch, before any #include:
+//   #define CANMANAGER_AUTO_RESTART false
+#ifndef CANMANAGER_AUTO_RESTART
+#define CANMANAGER_AUTO_RESTART true
+#endif
+
 class CanManager;
 
 
@@ -58,7 +65,7 @@ class CanDevice {
 class CanManager {
   public:
     // Create a manager for a CAN bus
-    CanManager(TwaiCAN *can = &ESP32Can);
+    CanManager(TwaiCAN *can = &ESP32Can, bool autoRestart = CANMANAGER_AUTO_RESTART);
 
     // The devices are released, not destroyed
     ~CanManager();
@@ -79,9 +86,11 @@ class CanManager {
 
   private:
     TwaiCAN *_can;
+    bool _autoRestart;
     CanDevice *_first = nullptr;    // devices are linked in the order they were added
     bool _reading = false;          // readFrames() is running
 
+    void restartBus();
     void dispatchFrame(const CanFrame& frame);
 };
 

@@ -28,3 +28,5 @@ getManager	KEYWORD2
 #######################################
 # Constants (LITERAL1)
 #######################################
+
+CANMANAGER_AUTO_RESTART	LITERAL1

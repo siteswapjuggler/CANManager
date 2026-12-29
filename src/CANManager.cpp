@@ -25,8 +25,9 @@ CanManager* CanDevice::getManager() const {
 // CAN Manager constructor/destructor
 //--------------------------------------------------------------
 
-CanManager::CanManager(TwaiCAN *can) {
+CanManager::CanManager(TwaiCAN *can, bool autoRestart) {
     _can = can;
+    _autoRestart = autoRestart;
 }
 
 CanManager::~CanManager() {
@@ -78,13 +79,16 @@ bool CanManager::removeDevice(CanDevice* device) {
     return true;
 }
 
-// The only function that calls the CAN driver
 uint32_t CanManager::readFrames(uint32_t timeout) {
     // Called from parseFrame(): finish with the current frame first
     if (_reading) {
         return 0;
     }
     _reading = true;
+
+    if (_autoRestart) {
+        restartBus();
+    }
 
     // Read only the frames already there: a busy bus must not block the sketch
     uint32_t maxFrames = _can->inRxQueue();
@@ -106,6 +110,16 @@ uint32_t CanManager::readFrames(uint32_t timeout) {
 
     _reading = false;
     return count;
+}
+
+// After a bus fault, the controller stays off the bus until it is told to come back
+void CanManager::restartBus() {
+    uint32_t state = _can->canState();
+    if (state == TWAI_STATE_BUS_OFF) {
+        _can->recover();
+    } else if (state == TWAI_STATE_STOPPED) {
+        _can->restart();    // the older Espressif driver stops once recovered
+    }
 }
 
 void CanManager::dispatchFrame(const CanFrame& frame) {
