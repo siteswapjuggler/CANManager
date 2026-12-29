@@ -1,6 +1,6 @@
 # CANManager: technical reference
 
-For developers and AI tools that use or change this library. Installation, first sketch and rules for sketches are in [README.md](README.md). If this file and the code disagree, the code is right: fix this file.
+For developers and AI tools that use or change this library. Installation, first sketch and rules for sketches are in [README.md](README.md). How to write a device class is in [examples/dummy_sensor](examples/dummy_sensor/README.md). If this file and the code disagree, the code is right: fix this file.
 
 ## Role
 
@@ -10,7 +10,7 @@ CANManager is the only reader of a CAN bus. It takes the frames from the driver 
 
 - `src/CANManager.h`: both classes and the `CANMANAGER_AUTO_RESTART` setting.
 - `src/CANManager.cpp`: all the code.
-- `examples/`: `simple_device`, `several_identifiers`, `manual_restart`, and `bus_fault_test` to run on two real boards.
+- `examples/`: `dummy_sensor`, `several_identifiers`, `manual_restart`, and `bus_fault_test` to run on two real boards.
 - `keywords.txt`: syntax coloring, separated by tabs.
 - `library.properties` (Arduino) and `library.json` (PlatformIO): keep the same version number in both.
 
@@ -39,6 +39,8 @@ class CanDevice {
 - A manager cannot be copied. A copied device belongs to no manager.
 - The default `acceptFrame()` wants a standard identifier equal to `getId()`, and no RTR. An override does not have to use `getId()`.
 - Nothing is protected against access from several tasks.
+- One manager per bus: two would take frames from each other.
+- Classic CAN only, 8 bytes per frame at most. No CAN FD.
 
 ## readFrames()
 
@@ -71,12 +73,15 @@ There are two paths, because ESP32-TWAI-CAN chooses the Espressif driver for the
 Good to know:
 
 - While the cable stays shorted, each frame sent causes a new bus-off, and the manager restarts the bus each time.
+- With a long `timeout`, the bus can need up to about twice that time to come back. Frames sent meanwhile are lost.
 - The bus is not checked during a wait. If a fault happens during `readFrames(portMAX_DELAY)`, the bus never comes back.
 - To stop the bus on purpose, call `ESP32Can.end()`: the manager leaves it stopped. After `twai_stop()`, with the older driver, it restarts the bus.
 - Before `ESP32Can.begin()`, the state is also `TWAI_STATE_STOPPED`. `restart()` then fails without harm.
 - With the new driver, `ESP32Can.begin()` ignores its filter, general and timing configurations.
 
 **Why the setting is a default argument.** The Arduino IDE compiles the `.cpp` files of a library apart from the sketch, so a `#define` written in the sketch never reaches `CANManager.cpp`. A default argument is filled in where the manager is created, so the sketch decides. Never test `CANMANAGER_AUTO_RESTART` in `CANManager.cpp`.
+
+**Where the setting applies.** Only to the managers created in the file that has the `#define`. A manager created in the `.cpp` of another library keeps the default setting. To choose for one manager, use `CanManager manager(&ESP32Can, false);`. With PlatformIO, `build_flags = -D CANMANAGER_AUTO_RESTART=false` applies to the whole project.
 
 ## Waiting for an answer inside a device
 
@@ -115,8 +120,8 @@ while (!ready && getManager() && (spent = millis() - start) < timeout) {
 From the folder of the library, compile for both driver paths:
 
 ```bash
-arduino-cli compile -b esp32:esp32:esp32 --library . examples/simple_device
-arduino-cli compile -b esp32:esp32:esp32c6 --library . examples/simple_device
+arduino-cli compile -b esp32:esp32:esp32 --library . examples/dummy_sensor
+arduino-cli compile -b esp32:esp32:esp32c6 --library . examples/dummy_sensor
 ```
 
 Do the same for the other examples. The logic can be tested on a computer with a fake `Arduino.h` and a fake `ESP32-TWAI-CAN.hpp`; this repository has no such test. None of this replaces a test on real boards with `bus_fault_test`.

@@ -22,7 +22,7 @@ void setup() {
         Serial.println("CAN bus failed to start");
     }
 
-    // Add your devices here, as in the simple_device example
+    // Add your devices here, as in the dummy_sensor example
 }
 
 void loop() {
