@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 - Unreleased
+## 0.1.0 - 2026-12-29
 
 First version. CANManager shares one CAN bus between several devices, on an ESP32.
 

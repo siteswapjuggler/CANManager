@@ -25,6 +25,8 @@ In December 2026, the Library Manager of the Arduino IDE only offers version 1.0
 2. On the [GitHub page](https://github.com/handmade0octopus/ESP32-TWAI-CAN), choose **Code > Download ZIP**.
 3. In the Arduino IDE, choose **Sketch > Include Library > Add .ZIP Library**.
 
+Install CANManager the same way, from its [GitHub page](https://github.com/siteswapjuggler/CANManager).
+
 ## First sketch
 
 This sketch reads a sensor that sends a number in the first two bytes of its frames.
