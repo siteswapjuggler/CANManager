@@ -4,6 +4,20 @@
 #include "CANManager.h"
 
 //--------------------------------------------------------------
+// CAN Device
+//--------------------------------------------------------------
+
+CanDevice::~CanDevice() {
+    if (_manager != nullptr) {
+        _manager->removeDevice(this);
+    }
+}
+
+CanManager* CanDevice::getManager() const {
+    return _manager;
+}
+
+//--------------------------------------------------------------
 // CAN Manager constructor/destructor
 //--------------------------------------------------------------
 
@@ -12,23 +26,74 @@ CanManager::CanManager(TwaiCAN *can) {
 }
 
 CanManager::~CanManager() {
+    while (_first != nullptr) {
+        removeDevice(_first);
+    }
 }
 
 //--------------------------------------------------------------
 // CAN Manager methods
 //--------------------------------------------------------------
 
-void CanManager::addDevice(CanDevice* device) {
-    _devices.push_back(device);
+bool CanManager::addDevice(CanDevice* device) {
+    if (device == nullptr || device->_manager != nullptr) {
+        return false;
+    }
+    device->_manager = this;
+
+    if (_first == nullptr) {
+        _first = device;
+    } else {
+        CanDevice *last = _first;
+        while (last->_next != nullptr) {
+            last = last->_next;
+        }
+        last->_next = device;
+    }
+    return true;
 }
-  
+
+bool CanManager::removeDevice(CanDevice* device) {
+    if (device == nullptr || device->_manager != this) {
+        return false;
+    }
+
+    if (_first == device) {
+        _first = device->_next;
+    } else {
+        CanDevice *previous = _first;
+        while (previous->_next != device) {
+            previous = previous->_next;
+        }
+        previous->_next = device->_next;
+    }
+
+    device->_manager = nullptr;
+    device->_next = nullptr;
+    device->_accepted = false;
+    return true;
+}
+
 void CanManager::readFrames() {
     CanFrame rxFrame = {0};
     _can->readFrame(rxFrame,0);
+    dispatchFrame(rxFrame);
+}
 
-    for (auto device : _devices) {
-        if (rxFrame.identifier == device->getId()) {
-            device->parseFrame(rxFrame);
+void CanManager::dispatchFrame(const CanFrame& frame) {
+    // Choose the devices first: parseFrame() may add or remove some
+    for (CanDevice *device = _first; device != nullptr; device = device->_next) {
+        device->_accepted = (frame.identifier == device->getId());
+    }
+
+    CanDevice *device = _first;
+    while (device != nullptr) {
+        if (device->_accepted) {
+            device->_accepted = false;
+            device->parseFrame(frame);
+            device = _first;    // the list may have changed, start again
+        } else {
+            device = device->_next;
         }
     }
 }
