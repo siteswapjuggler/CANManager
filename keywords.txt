@@ -1,16 +1,25 @@
 #######################################
-# Syntax Coloring Map For MKSServo
+# Syntax Coloring Map For CANManager
 #######################################
 
 #######################################
 # Datatypes (KEYWORD1)
 #######################################
 
-CANManager    KEYWORD1
+CanManager	KEYWORD1
+CanDevice	KEYWORD1
 
 #######################################
 # Methods and Functions (KEYWORD2)
 #######################################
+
+addDevice	KEYWORD2
+removeDevice	KEYWORD2
+readFrames	KEYWORD2
+parseFrame	KEYWORD2
+acceptFrame	KEYWORD2
+getId	KEYWORD2
+getManager	KEYWORD2
 
 #######################################
 # Instances (KEYWORD2)
