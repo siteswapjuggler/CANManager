@@ -9,7 +9,8 @@ Only one part of a sketch can read a CAN bus: once a frame is read, it is gone. 
 - Compiled for ESP32, ESP32-C3, ESP32-C5 and ESP32-C6, with version 4.0.0 of the ESP32 boards package.
 - Code checked, but not built, with version 2.0.17 of this package.
 - Tested on a computer, with a simulated bus.
-- **Not tested on a real board yet.**
+- Tested on two real boards, an ESP32-S3 that sends and an ESP32-C3 that receives. The frames arrive, and come back by themselves after CAN_H and CAN_L were shorted.
+- **Not tested on a real ESP32-C5 or ESP32-C6 yet.** They use another Espressif driver.
 
 ## What you need
 
