@@ -78,11 +78,34 @@ bool CanManager::removeDevice(CanDevice* device) {
     return true;
 }
 
-void CanManager::readFrames() {
-    CanFrame rxFrame = {0};
-    if (_can->readFrame(rxFrame,0)) {
-        dispatchFrame(rxFrame);
+// The only function that calls the CAN driver
+uint32_t CanManager::readFrames(uint32_t timeout) {
+    // Called from parseFrame(): finish with the current frame first
+    if (_reading) {
+        return 0;
     }
+    _reading = true;
+
+    // Read only the frames already there: a busy bus must not block the sketch
+    uint32_t maxFrames = _can->inRxQueue();
+    if (maxFrames > 0) {
+        timeout = 0;
+    } else {
+        maxFrames = 1;
+    }
+
+    uint32_t count = 0;
+    while (count < maxFrames) {
+        CanFrame rxFrame = {0};     // the driver does not always write all the data
+        if (!_can->readFrame(rxFrame, timeout)) {
+            break;
+        }
+        dispatchFrame(rxFrame);
+        count++;
+    }
+
+    _reading = false;
+    return count;
 }
 
 void CanManager::dispatchFrame(const CanFrame& frame) {

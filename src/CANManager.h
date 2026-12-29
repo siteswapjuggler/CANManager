@@ -54,7 +54,7 @@ class CanDevice {
 // CAN Manager: reads the frames and gives them to its devices
 //--------------------------------------------------------------
 
-// Limits: single task only; inside parseFrame(), never call readFrames() or delete the manager
+// Limits: single task only; never delete the manager inside parseFrame()
 class CanManager {
   public:
     // Create a manager for a CAN bus
@@ -67,18 +67,20 @@ class CanManager {
     CanManager(const CanManager&) = delete;
     CanManager& operator=(const CanManager&) = delete;
 
-    // Add a device, false if it is null or already has a manager
+    // Add a device from setup() or later, false if it is null or already has a manager
     bool addDevice(CanDevice* device);
 
     // Remove a device, false if it is not in this manager
     bool removeDevice(CanDevice* device);
 
-    // Read a frame and give it to each device that accepts it
-    void readFrames();
+    // Read all the queued frames, or wait up to timeout ms for a first one; returns how many were read
+    // Inside parseFrame(), it does nothing and returns 0
+    uint32_t readFrames(uint32_t timeout = 0);
 
   private:
     TwaiCAN *_can;
     CanDevice *_first = nullptr;    // devices are linked in the order they were added
+    bool _reading = false;          // readFrames() is running
 
     void dispatchFrame(const CanFrame& frame);
 };
