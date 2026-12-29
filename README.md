@@ -7,6 +7,7 @@ Only one part of a sketch can read a CAN bus: once a frame is read, it is gone. 
 ## Status
 
 - Compiled for ESP32, ESP32-C3, ESP32-C5 and ESP32-C6, with version 4.0.0 of the ESP32 boards package.
+- Code checked, but not built, with version 2.0.17 of this package.
 - Tested on a computer, with a simulated bus.
 - **Not tested on a real board yet.**
 
@@ -14,6 +15,7 @@ Only one part of a sketch can read a CAN bus: once a frame is read, it is gone. 
 
 - An ESP32 with a CAN controller. Espressif calls it TWAI.
 - A CAN transceiver, wired between the ESP32 and the bus.
+- The ESP32 boards package, version 2.0 or newer.
 - The [ESP32-TWAI-CAN](https://github.com/handmade0octopus/ESP32-TWAI-CAN) library, **version 1.1.0 or newer**.
 
 In December 2026, the Library Manager of the Arduino IDE only offers version 1.0.1 of ESP32-TWAI-CAN. CANManager does not compile with it. To get version 1.1.0:
@@ -183,6 +185,7 @@ The `#define` only applies to the managers **created in the file where you write
 
 ## Limits
 
+- Classic CAN only, with 8 bytes per frame at most. No CAN FD.
 - Use one manager per bus. Two managers would take frames from each other.
 - Use the manager and its devices from a single FreeRTOS task. A sketch that does not create tasks has nothing to do.
 - Inside `parseFrame()`, `readFrames()` does nothing and returns 0.
@@ -193,6 +196,7 @@ The `#define` only applies to the managers **created in the file where you write
 - [simple_device](examples/simple_device/simple_device.ino): read two sensors.
 - [several_identifiers](examples/several_identifiers/several_identifiers.ino): a device with two identifiers, and one with an extended identifier.
 - [manual_restart](examples/manual_restart/manual_restart.ino): restart the bus yourself after a fault.
+- [bus_fault_test](examples/bus_fault_test/bus_fault_test.ino): check on two boards that the bus comes back after a fault. The steps are at the top of the sketch.
 
 To write a library on top of CANManager, or to change CANManager itself, read [AGENTS.md](AGENTS.md).
 

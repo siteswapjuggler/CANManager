@@ -10,7 +10,7 @@ CANManager is the only reader of a CAN bus. It takes the frames from the driver 
 
 - `src/CANManager.h`: both classes and the `CANMANAGER_AUTO_RESTART` setting.
 - `src/CANManager.cpp`: all the code.
-- `examples/`: `simple_device`, `several_identifiers`, `manual_restart`.
+- `examples/`: `simple_device`, `several_identifiers`, `manual_restart`, and `bus_fault_test` to run on two real boards.
 - `keywords.txt`: syntax coloring, separated by tabs.
 
 ## Interface
@@ -67,9 +67,11 @@ There are two paths, because ESP32-TWAI-CAN chooses the Espressif driver for the
 
 Good to know:
 
+- While the cable stays shorted, each frame sent causes a new bus-off, and the manager restarts the bus each time.
 - The bus is not checked during a wait. If a fault happens during `readFrames(portMAX_DELAY)`, the bus never comes back.
 - To stop the bus on purpose, call `ESP32Can.end()`: the manager leaves it stopped. After `twai_stop()`, with the older driver, it restarts the bus.
 - Before `ESP32Can.begin()`, the state is also `TWAI_STATE_STOPPED`. `restart()` then fails without harm.
+- With the new driver, `ESP32Can.begin()` ignores its filter, general and timing configurations.
 
 **Why the setting is a default argument.** The Arduino IDE compiles the `.cpp` files of a library apart from the sketch, so a `#define` written in the sketch never reaches `CANManager.cpp`. A default argument is filled in where the manager is created, so the sketch decides. Never test `CANMANAGER_AUTO_RESTART` in `CANManager.cpp`.
 
@@ -85,6 +87,9 @@ while (!ready && getManager() && (spent = millis() - start) < timeout) {
 ```
 
 - The other devices keep getting their frames during the wait.
+- Call `readFrames()` once before the request: a late answer to an earlier request must not pass for the new one.
+- Compute `spent` once per turn, as above. With `timeout - (millis() - start)`, the result can go below zero and block for a very long time.
+- Check `getManager()` on every turn: the device may be removed during the wait.
 - Do not wait inside `parseFrame()`: `readFrames()` does nothing there, so the answer cannot arrive.
 
 ## Rules for changes
@@ -97,6 +102,10 @@ while (!ready && getManager() && (spent = millis() - start) < timeout) {
 - Every member variable gets an initial value.
 - A new public function also goes in `README.md`, `keywords.txt` and this file.
 
+## Before a release
+
+`library.properties` asks for ESP32-TWAI-CAN. Until its version 1.1.0 is in the Library Manager, the IDE installs 1.0.1, and CANManager does not compile.
+
 ## Checking a change
 
 From the folder of the library, compile for both driver paths:
@@ -106,4 +115,4 @@ arduino-cli compile -b esp32:esp32:esp32 --library . examples/simple_device
 arduino-cli compile -b esp32:esp32:esp32c6 --library . examples/simple_device
 ```
 
-Do the same for the other examples. The logic can be tested on a computer with a fake `Arduino.h` and a fake `ESP32-TWAI-CAN.hpp`; this repository has no such test. None of this replaces a test on a real board.
+Do the same for the other examples. The logic can be tested on a computer with a fake `Arduino.h` and a fake `ESP32-TWAI-CAN.hpp`; this repository has no such test. None of this replaces a test on real boards with `bus_fault_test`.
