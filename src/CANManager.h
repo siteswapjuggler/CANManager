@@ -34,6 +34,9 @@ class CanDevice {
     // CAN identifier of the device
     virtual uint16_t getId() const = 0;
 
+    // Tell if a frame is for this device: override it for several or extended identifiers
+    virtual bool acceptFrame(const CanFrame& frame) const;
+
   protected:
     // Manager of the device, nullptr if it has none
     CanManager* getManager() const;
@@ -70,7 +73,7 @@ class CanManager {
     // Remove a device, false if it is not in this manager
     bool removeDevice(CanDevice* device);
 
-    // Read a frame and give it to the devices it is for
+    // Read a frame and give it to each device that accepts it
     void readFrames();
 
   private:

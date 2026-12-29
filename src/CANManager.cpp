@@ -13,6 +13,10 @@ CanDevice::~CanDevice() {
     }
 }
 
+bool CanDevice::acceptFrame(const CanFrame& frame) const {
+    return !frame.extd && !frame.rtr && frame.identifier == getId();
+}
+
 CanManager* CanDevice::getManager() const {
     return _manager;
 }
@@ -76,14 +80,15 @@ bool CanManager::removeDevice(CanDevice* device) {
 
 void CanManager::readFrames() {
     CanFrame rxFrame = {0};
-    _can->readFrame(rxFrame,0);
-    dispatchFrame(rxFrame);
+    if (_can->readFrame(rxFrame,0)) {
+        dispatchFrame(rxFrame);
+    }
 }
 
 void CanManager::dispatchFrame(const CanFrame& frame) {
     // Choose the devices first: parseFrame() may add or remove some
     for (CanDevice *device = _first; device != nullptr; device = device->_next) {
-        device->_accepted = (frame.identifier == device->getId());
+        device->_accepted = device->acceptFrame(frame);
     }
 
     CanDevice *device = _first;
